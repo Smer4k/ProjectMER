@@ -17,14 +17,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Reference Include="Assembly-CSharp">
-      <HintPath>..\..\..\DLL\publicized_assemblies\Assembly-CSharp_publicized.dll</HintPath>
-    </Reference>
-    <Reference Include="Assembly-CSharp-firstpass">
-      <HintPath>..\..\..\DLL\Assembly-CSharp-firstpass.dll</HintPath>
-    </Reference>
     <Reference Include="CommandSystem.Core">
-      <HintPath>..\..\..\DLL\CommandSystem.Core.dll</HintPath>
+      <HintPath>..\..\..\DLL\15.0\CommandSystem.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="DigitalDust">
+      <HintPath>..\..\..\DLL\15.0\DigitalDust.dll</HintPath>
     </Reference>
     <Reference Include="Exiled.API" Condition=" '$(Configuration)|$(Platform)' == 'Exiled|x64' ">
       <HintPath>..\..\..\DLL\EXILED\Exiled.API.dll</HintPath>
@@ -33,43 +30,64 @@
       <HintPath>..\..\..\DLL\EXILED\Exiled.CustomItems.dll</HintPath>
     </Reference>
     <Reference Include="LabApi">
-      <HintPath>..\..\..\DLL\LabApi.dll</HintPath>
+      <HintPath>..\..\..\DLL\15.0\LabApi.dll</HintPath>
     </Reference>
     <Reference Include="Mirror">
       <HintPath>..\..\..\DLL\publicized_assemblies\Mirror_publicized.dll</HintPath>
     </Reference>
     <Reference Include="mscorlib">
-      <HintPath>..\..\..\DLL\mscorlib.dll</HintPath>
+      <HintPath>..\..\..\DLL\15.0\mscorlib.dll</HintPath>
+    </Reference>
+    <Reference Include="netstandard">
+      <HintPath>..\..\..\DLL\15.0\netstandard.dll</HintPath>
+    </Reference>
+    <Reference Include="Northwood.Centrals">
+      <HintPath>..\..\..\DLL\15.0\Northwood.Centrals.dll</HintPath>
+    </Reference>
+    <Reference Include="Northwood.SCPSL">
+      <HintPath>..\..\..\DLL\15.0\Northwood.SCPSL-publicized.dll</HintPath>
+    </Reference>
+    <Reference Include="Northwood.Snake">
+      <HintPath>..\..\..\DLL\15.0\Northwood.Snake.dll</HintPath>
+    </Reference>
+    <Reference Include="Northwood.UnityTools">
+      <HintPath>..\..\..\DLL\15.0\Northwood.UnityTools.dll</HintPath>
+    </Reference>
+    <Reference Include="Northwood.Versioning">
+      <HintPath>..\..\..\DLL\15.0\Northwood.Versioning.dll</HintPath>
     </Reference>
     <Reference Include="NorthwoodLib">
-      <HintPath>..\..\..\DLL\NorthwoodLib.dll</HintPath>
+      <HintPath>..\..\..\DLL\15.0\NorthwoodLib.dll</HintPath>
     </Reference>
     <Reference Include="Pooling">
-      <HintPath>..\..\..\DLL\Pooling.dll</HintPath>
+      <HintPath>..\..\..\DLL\15.0\Pooling.dll</HintPath>
     </Reference>
     <Reference Include="System">
-      <HintPath>..\..\..\DLL\System.dll</HintPath>
+      <HintPath>..\..\..\DLL\15.0\System.dll</HintPath>
     </Reference>
     <Reference Include="System.Core">
-      <HintPath>..\..\..\DLL\System.Core.dll</HintPath>
+      <HintPath>..\..\..\DLL\15.0\System.Core.dll</HintPath>
     </Reference>
     <Reference Include="Unity.TextMeshPro">
       <HintPath>..\..\..\DLL\Unity.TextMeshPro.dll</HintPath>
     </Reference>
     <Reference Include="UnityEngine">
-      <HintPath>..\..\..\DLL\UnityEngine.dll</HintPath>
+      <HintPath>..\..\..\DLL\15.0\UnityEngine.dll</HintPath>
     </Reference>
     <Reference Include="UnityEngine.AnimationModule">
-      <HintPath>..\..\..\DLL\UnityEngine.AnimationModule.dll</HintPath>
+      <HintPath>..\..\..\DLL\15.0\UnityEngine.AnimationModule.dll</HintPath>
     </Reference>
     <Reference Include="UnityEngine.AssetBundleModule">
-      <HintPath>..\..\..\DLL\UnityEngine.AssetBundleModule.dll</HintPath>
+      <HintPath>..\..\..\DLL\15.0\UnityEngine.AssetBundleModule.dll</HintPath>
     </Reference>
     <Reference Include="UnityEngine.CoreModule">
-      <HintPath>..\..\..\DLL\UnityEngine.CoreModule.dll</HintPath>
+      <HintPath>..\..\..\DLL\15.0\UnityEngine.CoreModule.dll</HintPath>
     </Reference>
     <Reference Include="UnityEngine.PhysicsModule">
-      <HintPath>..\..\..\DLL\UnityEngine.PhysicsModule.dll</HintPath>
+      <HintPath>..\..\..\DLL\15.0\UnityEngine.PhysicsModule.dll</HintPath>
+    </Reference>
+    <Reference Include="Utf8Json">
+      <HintPath>..\..\..\DLL\15.0\Utf8Json.dll</HintPath>
     </Reference>
     <Reference Include="YamlDotNet">
       <HintPath>..\..\..\DLL\YamlDotNet.dll</HintPath>

@@ -50,7 +50,7 @@ public static class MapUtils
 				var transform = mapObject.GetComponent<SchematicObject>().ObjectFromId[block.ObjectId];
 				Room room = RoomExtensions.GetRoomAtPosition(transform.position);
 
-				var position = room.Name == RoomName.Outside ? transform.position : room.Transform.InverseTransformPoint(transform.position);
+				var position = room.Zone == FacilityZone.Surface ? transform.position : room.Transform.InverseTransformPoint(transform.position);
 				string roomId = room.GetRoomStringId();
 
 				ToolGunObjectType type = block.BlockType switch

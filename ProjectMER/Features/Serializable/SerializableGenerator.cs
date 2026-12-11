@@ -37,11 +37,11 @@ public sealed class SerializableGenerator : SerializableObject
         generator.transform.SetPositionAndRotation(position, rotation);
         generator.transform.localScale = Scale;
         
-        if (generator.TryGetComponent(out StructurePositionSync structurePositionSync))
-        {
-            structurePositionSync.Network_position = generator.transform.position;
-            structurePositionSync.Network_rotationY = (sbyte)Mathf.RoundToInt(generator.transform.rotation.eulerAngles.y / 5.625f);
-        }
+        // if (generator.TryGetComponent(out StructurePositionSync structurePositionSync))
+        // {
+        //     structurePositionSync.Network_position = generator.transform.position;
+        //     structurePositionSync.Network_rotationY = (sbyte)Mathf.RoundToInt(generator.transform.rotation.eulerAngles.y / 5.625f);
+        // }
         
         TotalActivationTime = Mathf.Max(0, TotalActivationTime);
         TotalDeactivationTime = Mathf.Max(0, TotalDeactivationTime);
@@ -69,6 +69,6 @@ public sealed class SerializableGenerator : SerializableObject
         {
             generator._leverStopwatch.Restart();
         }
-        generator._lastActivator = new Footprint();
+        generator.LastActivator = new Footprint();
     }
 }

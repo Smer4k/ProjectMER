@@ -29,12 +29,12 @@ public class SerializableLocker : SerializableObject
 
 		locker.transform.SetPositionAndRotation(position, rotation);
 		locker.transform.localScale = Scale;
-
-		if (locker.TryGetComponent(out StructurePositionSync structurePositionSync))
-		{
-			structurePositionSync.Network_position = locker.transform.position;
-			structurePositionSync.Network_rotationY = (sbyte)Mathf.RoundToInt(locker.transform.rotation.eulerAngles.y / 5.625f);
-		}
+		
+		// if (locker.TryGetComponent(out StructurePositionSync structurePositionSync))
+		// {
+		// 	structurePositionSync.Network_position = locker.transform.position;
+		// 	structurePositionSync.Network_rotationY = (sbyte)Mathf.RoundToInt(locker.transform.rotation.eulerAngles.y / 5.625f);
+		// }
 
 		LabApiLocker labApiLocker = LabApiLocker.Get(locker);
 		if (LockerType != _prevType)

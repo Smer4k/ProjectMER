@@ -26,11 +26,11 @@ public class SerializableWorkstation : SerializableObject
 
 		workstation.NetworkStatus = (byte)(IsInteractable ? 0 : 4);
 
-		if (workstation.TryGetComponent(out StructurePositionSync structurePositionSync))
-		{
-			structurePositionSync.Network_position = workstation.transform.position;
-			structurePositionSync.Network_rotationY = (sbyte)Mathf.RoundToInt(workstation.transform.rotation.eulerAngles.y / 5.625f);
-		}
+		// if (workstation.TryGetComponent(out StructurePositionSync structurePositionSync))
+		// {
+		// 	structurePositionSync.Network_position = workstation.transform.position;
+		// 	structurePositionSync.Network_rotationY = (sbyte)Mathf.RoundToInt(workstation.transform.rotation.eulerAngles.y / 5.625f);
+		// }
 
 		NetworkServer.UnSpawn(workstation.gameObject);
 		NetworkServer.Spawn(workstation.gameObject);

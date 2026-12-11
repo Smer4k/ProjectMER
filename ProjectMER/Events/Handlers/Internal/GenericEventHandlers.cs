@@ -194,11 +194,11 @@ public class GenericEventsHandler : CustomEventsHandler
 		
 		var targetCamera = ev.Camera.Base;
 		var targets = ListPool<Player>.Shared.Rent();
-		var spectators = ev.Player.CurrentSpectators;
+		
 		try
 		{
 			targets.Add(ev.Player);
-			targets.AddRange(spectators);
+			targets.AddRange(ev.Player.CurrentSpectators);
 
 			foreach (var zone in CullingZoneObject.AllCullingZone)
 			{
@@ -233,7 +233,6 @@ public class GenericEventsHandler : CustomEventsHandler
 		}
 		finally
 		{
-			ListPool<Player>.Shared.Return(spectators);
 			ListPool<Player>.Shared.Return(targets);
 		}
 	}

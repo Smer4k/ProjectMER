@@ -12,32 +12,32 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Reference Include="Assembly-CSharp">
-      <HintPath>..\..\..\DLL\publicized_assemblies\Assembly-CSharp_publicized.dll</HintPath>
-    </Reference>
-    <Reference Include="Assembly-CSharp-firstpass">
-      <HintPath>..\..\..\DLL\Assembly-CSharp-firstpass.dll</HintPath>
-    </Reference>
-    <Reference Include="LabApi">
-      <HintPath>..\..\..\DLL\LabApi.dll</HintPath>
-    </Reference>
-    <Reference Include="mscorlib">
-      <HintPath>..\..\..\DLL\mscorlib.dll</HintPath>
-    </Reference>
-    <Reference Include="System">
-      <HintPath>..\..\..\DLL\System.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.CoreModule">
-      <HintPath>..\..\..\DLL\UnityEngine.CoreModule.dll</HintPath>
-    </Reference>
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Lib.Harmony" Version="2.3.6" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\ProjectMER\ProjectMER.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="DigitalDust">
+      <HintPath>..\..\..\DLL\15.0\DigitalDust.dll</HintPath>
+    </Reference>
+    <Reference Include="LabApi">
+      <HintPath>..\..\..\DLL\15.0\LabApi.dll</HintPath>
+    </Reference>
+    <Reference Include="mscorlib">
+      <HintPath>..\..\..\DLL\15.0\mscorlib.dll</HintPath>
+    </Reference>
+    <Reference Include="Northwood.SCPSL">
+      <HintPath>..\..\..\DLL\15.0\Northwood.SCPSL.dll</HintPath>
+    </Reference>
+    <Reference Include="System">
+      <HintPath>..\..\..\DLL\15.0\System.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>..\..\..\DLL\15.0\UnityEngine.CoreModule.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
 </Project>

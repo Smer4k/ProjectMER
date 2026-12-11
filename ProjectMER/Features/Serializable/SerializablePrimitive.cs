@@ -13,7 +13,7 @@ public class SerializablePrimitive : SerializableObject
 	/// <summary>
 	/// Gets or sets the <see cref="UnityEngine.PrimitiveType"/>.
 	/// </summary>
-	public PrimitiveType PrimitiveType { get; set; } = PrimitiveType.Cube;
+	public PrimitiveToyType PrimitiveType { get; set; } = PrimitiveToyType.Cube;
 
 	/// <summary>
 	/// Gets or sets the <see cref="SerializablePrimitive"/>'s color.

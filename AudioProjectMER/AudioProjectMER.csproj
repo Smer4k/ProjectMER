@@ -47,17 +47,17 @@
       <Compile Include="ReloadShortClipsCommand.cs" />
     </ItemGroup>
     <ItemGroup>
-      <Reference Include="Assembly-CSharp">
-        <HintPath>..\..\..\DLL\publicized_assemblies\Assembly-CSharp_publicized.dll</HintPath>
-      </Reference>
-      <Reference Include="Assembly-CSharp-firstpass">
-        <HintPath>..\..\..\DLL\Assembly-CSharp-firstpass.dll</HintPath>
-      </Reference>
       <Reference Include="CommandSystem.Core">
-        <HintPath>..\..\..\DLL\CommandSystem.Core.dll</HintPath>
+        <HintPath>..\..\..\DLL\15.0\CommandSystem.Core.dll</HintPath>
+      </Reference>
+      <Reference Include="DigitalDust">
+        <HintPath>..\..\..\DLL\15.0\DigitalDust.dll</HintPath>
       </Reference>
       <Reference Include="LabApi">
-        <HintPath>..\..\..\DLL\LabApi.dll</HintPath>
+        <HintPath>..\..\..\DLL\15.0\LabApi.dll</HintPath>
+      </Reference>
+      <Reference Include="mscorlib">
+        <HintPath>..\..\..\DLL\15.0\mscorlib.dll</HintPath>
       </Reference>
       <Reference Include="NAudio.Core">
         <HintPath>..\..\..\DLL\SecretLabNAudio\NAudio.Core.dll</HintPath>
@@ -65,11 +65,17 @@
       <Reference Include="NAudio.Vorbis">
         <HintPath>..\..\..\DLL\SecretLabNAudio\NAudio.Vorbis.dll</HintPath>
       </Reference>
+      <Reference Include="netstandard">
+        <HintPath>..\..\..\DLL\15.0\netstandard.dll</HintPath>
+      </Reference>
       <Reference Include="NLayer">
         <HintPath>..\..\..\DLL\SecretLabNAudio\NLayer.dll</HintPath>
       </Reference>
       <Reference Include="NLayer.NAudioSupport">
         <HintPath>..\..\..\DLL\SecretLabNAudio\NLayer.NAudioSupport.dll</HintPath>
+      </Reference>
+      <Reference Include="Northwood.SCPSL">
+        <HintPath>..\..\..\DLL\15.0\Northwood.SCPSL.dll</HintPath>
       </Reference>
       <Reference Include="NVorbis">
         <HintPath>..\..\..\DLL\SecretLabNAudio\NVorbis.dll</HintPath>
@@ -77,18 +83,14 @@
       <Reference Include="SecretLabNAudio.Core">
         <HintPath>..\..\..\DLL\SecretLabNAudio\SecretLabNAudio.Core.dll</HintPath>
       </Reference>
-      <Reference Include="System" />
       <Reference Include="System.ValueTuple">
         <HintPath>..\..\..\DLL\SecretLabNAudio\System.ValueTuple.dll</HintPath>
       </Reference>
-      <Reference Include="UnityEngine">
-        <HintPath>..\..\..\DLL\UnityEngine.dll</HintPath>
-      </Reference>
       <Reference Include="UnityEngine.CoreModule">
-        <HintPath>..\..\..\DLL\UnityEngine.CoreModule.dll</HintPath>
+        <HintPath>..\..\..\DLL\15.0\UnityEngine.CoreModule.dll</HintPath>
       </Reference>
       <Reference Include="UnityEngine.PhysicsModule">
-        <HintPath>..\..\..\DLL\UnityEngine.PhysicsModule.dll</HintPath>
+        <HintPath>..\..\..\DLL\15.0\UnityEngine.PhysicsModule.dll</HintPath>
       </Reference>
     </ItemGroup>
     <ItemGroup>

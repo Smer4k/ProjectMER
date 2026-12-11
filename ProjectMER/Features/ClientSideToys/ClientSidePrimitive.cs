@@ -6,7 +6,7 @@ namespace ProjectMER.Features.ClientSideToys;
 
 public sealed class ClientSidePrimitive : ClientSideAdminToy
 {
-    public PrimitiveType Type { get; set; }
+    public PrimitiveToyType Type { get; set; }
     public Color Color { get; set; }
     public PrimitiveFlags Flags { get; set; }
     protected override uint AssetID => PrefabManager.PrimitiveObject.netIdentity.assetId;

@@ -643,7 +643,7 @@ public sealed class CullingZoneObject : MonoBehaviour
         }
         finally
         {
-            ListPool<Player>.Shared.Return(spectators);
+            
         }
     }
 

@@ -1,6 +1,8 @@
 ﻿using CommandSystem;
+using LabApi.Features.Networking;
 using LabApi.Features.Permissions;
 using LabApi.Features.Wrappers;
+using MapGeneration;
 using MapGeneration.Distributors;
 using MEC;
 using Mirror;
@@ -51,7 +53,7 @@ public class Grab : ICommand
 			GrabbingPlayers.Remove(player);
 
 			Room room = mapEditorObject.Room;
-			mapEditorObject.Base.Position = room.Name == MapGeneration.RoomName.Outside ? mapEditorObject.transform.position : mapEditorObject.Room.Transform.InverseTransformPoint(mapEditorObject.transform.position);
+			mapEditorObject.Base.Position = room.Zone == FacilityZone.Surface ? mapEditorObject.transform.position : mapEditorObject.Room.Transform.InverseTransformPoint(mapEditorObject.transform.position);
 			mapEditorObject.UpdateObjectAndCopies();
 			if (mapEditorObject.Base is SerializableSchematic _)
 			{
@@ -118,9 +120,8 @@ public class Grab : ICommand
 				NetworkServer.Spawn(mapEditorObject.gameObject);
 			}
 			
-			if (mapEditorObject.Base is SerializableGenerator _ && mapEditorObject.TryGetComponent(out StructurePositionSync structurePositionSync))
+			if (mapEditorObject.Base is SerializableGenerator _ && mapEditorObject.TryGetComponent(out SpawnableStructure structurePositionSync))
 			{
-				structurePositionSync.Network_position = mapEditorObject.transform.position;
 				NetworkServer.UnSpawn(mapEditorObject.gameObject);
 				NetworkServer.Spawn(mapEditorObject.gameObject);
 			}

@@ -15,7 +15,7 @@ public class SerializablePlayerBlocker : SerializableObject, IIndicatorDefinitio
     /// <summary>
     /// Gets or sets the <see cref="UnityEngine.PrimitiveType"/>.
     /// </summary>
-    public PrimitiveType PrimitiveType { get; set; } = PrimitiveType.Cube;
+    public PrimitiveToyType PrimitiveType { get; set; } = PrimitiveToyType.Cube;
 
     public bool ItemsAllowed { get; set; } = true;
     public bool BulletsAllowed { get; set; } = true;

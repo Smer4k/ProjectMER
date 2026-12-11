@@ -189,12 +189,12 @@ public class SerializableSchematic : SerializableObject, IIndicatorDefinition
 				gameObject.transform.SetParent(null);
 			}
 
-			if (gameObject.TryGetComponent(out StructurePositionSync structurePositionSync))
-			{
-				structurePositionSync.Network_position = gameObject.transform.position;
-				structurePositionSync.Network_rotationY =
-					(sbyte)Mathf.RoundToInt(gameObject.transform.rotation.eulerAngles.y / 5.625f);
-			}
+			// if (gameObject.TryGetComponent(out StructurePositionSync structurePositionSync))
+			// {
+			// 	structurePositionSync.Network_position = gameObject.transform.position;
+			// 	structurePositionSync.Network_rotationY =
+			// 		(sbyte)Mathf.RoundToInt(gameObject.transform.rotation.eulerAngles.y / 5.625f);
+			// }
 
 			if (gameObject.TryGetComponent(out SpawnableCullingParent spawnableCullingParent))
 			{
@@ -236,7 +236,7 @@ public class SerializableSchematic : SerializableObject, IIndicatorDefinition
 			root = UnityEngine.Object.Instantiate(PrefabManager.PrimitiveObject);
 			root.NetworkPrimitiveFlags = PrimitiveFlags.Visible;
 			root.NetworkMaterialColor = new Color(2, 0, 0, 0.9f);
-			root.NetworkPrimitiveType = PrimitiveType.Cube;
+			root.NetworkPrimitiveType = PrimitiveToyType.Cube;
 		}
 		else
 		{

@@ -1,7 +1,9 @@
 using AdminToys;
 using CommandSystem.Commands.Shared;
+using FastResources;
 using Footprinting;
 using Interactables.Interobjects.DoorUtils;
+using InventorySystem.Items;
 using InventorySystem.Items.Firearms.Attachments;
 using LabApi.Features.Wrappers;
 using MapGeneration;
@@ -64,7 +66,7 @@ public class SchematicBlockData
 
 		return BlockType switch
 		{
-			BlockType.Empty => !Properties.TryGetValue("Damageable", out object damageableObj) || !Convert.ToBoolean(damageableObj),
+			// BlockType.Empty => !Properties.TryGetValue("Damageable", out object damageableObj) || !Convert.ToBoolean(damageableObj),
 			BlockType.Primitive => (!Properties.TryGetValue("Scp106Passable", out object scp106Passable) 
 			                        || !Convert.ToBoolean(scp106Passable)) && 
 			                       (!Properties.TryGetValue("GhostlyPassable", out object ghostlyPassable) 
@@ -72,7 +74,7 @@ public class SchematicBlockData
 			BlockType.Light => !Properties.TryGetValue("Flicker", out object flicker) || !Convert.ToBoolean(flicker),
 			BlockType.Text => true,
 			BlockType.Capybara => true,
-			BlockType.CullingParent => true,
+			// BlockType.CullingParent => true,
 			_ => false,
 		};
 	}
@@ -98,13 +100,13 @@ public class SchematicBlockData
 		{
 			BlockType.Empty => new ClientSidePrimitive()
 			{
-				Type = PrimitiveType.Cube,
+				Type = PrimitiveToyType.Cube,
 				Color = Color.white,
 				Flags = PrimitiveFlags.None
 			},
 			BlockType.Primitive => new ClientSidePrimitive
 			{
-				Type = (PrimitiveType)Convert.ToInt32(Properties["PrimitiveType"]),
+				Type = (PrimitiveToyType)Convert.ToInt32(Properties["PrimitiveType"]),
 				Color = Properties["Color"].ToString().GetColorFromString(),
 				Flags = GetPrimitiveFlags(),
 			},
@@ -175,16 +177,25 @@ public class SchematicBlockData
 
 	private void AddCollider(GameObject gameObject)
 	{
-		PrimitiveType type = (PrimitiveType)Convert.ToInt32(Properties["PrimitiveType"]);
-		if (type == PrimitiveType.Cube)
+		PrimitiveToyType newPrim = (PrimitiveToyType)Convert.ToInt32(Properties["PrimitiveType"]);
+		if (newPrim == PrimitiveToyType.Cube)
 		{
 			gameObject.AddComponent<BoxCollider>();
 			return;
 		}
 
 		MeshCollider meshCollider = gameObject.AddComponent<MeshCollider>();
-		meshCollider.sharedMesh = PrimitiveObjectToy.PrimitiveTypeToMesh[type];
-		meshCollider.convex = type != PrimitiveType.Plane && type != PrimitiveType.Quad;
+		ReadOnlySpan<PrimitiveToyMeshPair> all = FastResourcesDatabase.GetAll<PrimitiveToyMeshPair>();
+		foreach (var primitiveToyMeshPair in all)
+		{
+			if (primitiveToyMeshPair.Type == newPrim)
+				meshCollider.sharedMesh = primitiveToyMeshPair.Mesh;
+		}
+		
+		if (meshCollider.sharedMesh == null)
+			return;
+		
+		meshCollider.convex = newPrim != PrimitiveToyType.Plane && newPrim != PrimitiveToyType.Quad && newPrim != PrimitiveToyType.Triangle && newPrim != PrimitiveToyType.Triangle90;
 	}
 
 	public GameObject? Create(SchematicObject schematicObject, Transform parentTransform)
@@ -301,12 +312,12 @@ public class SchematicBlockData
 				cullingParent.NetworkBoundsSize = Scale;
 		}
 
-		if (gameObject.TryGetComponent(out StructurePositionSync structurePositionSync))
-		{
-			structurePositionSync.Network_position = gameObject.transform.position;
-			structurePositionSync.Network_rotationY =
-				(sbyte)Mathf.RoundToInt(gameObject.transform.rotation.eulerAngles.y / 5.625f);
-		}
+		// if (gameObject.TryGetComponent(out StructurePositionSync structurePositionSync))
+		// {
+		// 	structurePositionSync.Network_position = gameObject.transform.position;
+		// 	structurePositionSync.Network_rotationY =
+		// 		(sbyte)Mathf.RoundToInt(gameObject.transform.rotation.eulerAngles.y / 5.625f);
+		// }
 
 		if (BlockType == BlockType.Teleport)
 			transform.position += Vector3.up;
@@ -372,7 +383,7 @@ public class SchematicBlockData
 	{
 		PrimitiveObjectToy primitive = GameObject.Instantiate(PrefabManager.PrimitiveObject);
 
-		primitive.NetworkPrimitiveType = (PrimitiveType)Convert.ToInt32(Properties["PrimitiveType"]);
+		primitive.NetworkPrimitiveType = (PrimitiveToyType)Convert.ToInt32(Properties["PrimitiveType"]);
 		primitive.NetworkMaterialColor = Properties["Color"].ToString().GetColorFromString();
 		
 		primitive.NetworkPrimitiveFlags = GetPrimitiveFlags();
@@ -743,7 +754,7 @@ public class SchematicBlockData
 	private GameObject CreatePlayerBlocker()
 	{
 		PrimitiveObjectToy primitive = GameObject.Instantiate(PrefabManager.PrimitiveObject);
-		var primitiveType = (PrimitiveType)Convert.ToInt32(Properties["PrimitiveType"]);
+		var primitiveType = (PrimitiveToyType)Convert.ToInt32(Properties["PrimitiveType"]);
 		
 		primitive.NetworkPrimitiveType = primitiveType;
 		primitive.PrimitiveFlags = PrimitiveFlags.Collidable;
@@ -945,7 +956,7 @@ public class SchematicBlockData
 		{
 			generator.Activating = true;
 			generator._leverStopwatch.Restart();
-			generator._lastActivator = new Footprint();
+			generator.LastActivator = new Footprint();
 		}
 
 		if (flags.HasFlag(Scp079Generator.GeneratorFlags.Engaged))
