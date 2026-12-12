@@ -36,6 +36,7 @@ public class ToolGunItem
 		{ ToolGunObjectType.Waypoint, typeof(SerializableWaypoint) },
 		{ ToolGunObjectType.PlayerBlocker, typeof(SerializablePlayerBlocker) },
 		{ ToolGunObjectType.Generator, typeof(SerializableGenerator) },
+		{ ToolGunObjectType.TeslaGate, typeof(SerializableTeslaGate) },
 	};
 
 	private ToolGunObjectType _selectedObjectToSpawn;
