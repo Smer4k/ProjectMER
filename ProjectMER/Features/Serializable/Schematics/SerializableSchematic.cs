@@ -163,6 +163,7 @@ public class SerializableSchematic : SerializableObject, IIndicatorDefinition
 			    BlockType.Door and not 
 			    BlockType.CullingParent and not
 			    BlockType.MirrorPrefab and not
+			    BlockType.TeslaGate and not
 			    BlockType.Generator)
 				continue;
 			var gameObject = schematicObject.ObjectFromId[block.ObjectId].gameObject;

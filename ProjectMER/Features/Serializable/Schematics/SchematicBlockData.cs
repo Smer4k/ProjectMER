@@ -242,6 +242,7 @@ public class SchematicBlockData
 			BlockType.Waypoint => CreateWaypoint(),
 			BlockType.Locker => CreateLocker(),
 			BlockType.Door => CreateDoor(),
+			BlockType.TeslaGate => SerializableTeslaGate.Create(),
 			BlockType.Camera => CreateCamera(),
 			BlockType.ShootingTarget => CreateShootingTarget(),
 			BlockType.PlayerSpawnPoint => CreatePlayerSpawnPoint(schematicObject, parentTransform),
@@ -642,15 +643,9 @@ public class SchematicBlockData
 
 	private GameObject CreateDoor()
 	{
-		DoorVariant prefab = (DoorType)Convert.ToInt32(Properties["DoorType"]) switch
-		{
-			DoorType.Hcz or DoorType.HeavyContainmentDoor => PrefabManager.DoorHcz,
-			DoorType.Bulkdoor or DoorType.HeavyBulkDoor => PrefabManager.DoorHeavyBulk,
-			DoorType.Lcz or DoorType.LightContainmentDoor => PrefabManager.DoorLcz,
-			DoorType.Ez or DoorType.EntranceDoor => PrefabManager.DoorEz,
-			DoorType.Gate => PrefabManager.DoorGate,
-			_ => PrefabManager.DoorEz
-		};
+		DoorType type = (DoorType)Convert.ToInt32(Properties["DoorType"]);
+		var permissions = (DoorPermissionFlags)Convert.ToUInt16(Properties["RequiredPermissions"]);
+		DoorVariant prefab = PrefabManager.GetDoorPrefab(type, permissions, PrefabManager.DoorEz);
 
 		DoorVariant doorVariant = GameObject.Instantiate(prefab);
 		if (doorVariant.TryGetComponent(out DoorRandomInitialStateExtension doorRandomInitialStateExtension))
@@ -659,7 +654,7 @@ public class SchematicBlockData
 		doorVariant.NetworkTargetState = Convert.ToBoolean(Properties["IsOpen"]);
 		doorVariant.ServerChangeLock(DoorLockReason.SpecialDoorFeature, Convert.ToBoolean(Properties["IsLocked"]));
 		doorVariant.RequiredPermissions = new DoorPermissionsPolicy(
-			(DoorPermissionFlags)Convert.ToUInt16(Properties["RequiredPermissions"]),
+			permissions,
 			Convert.ToBoolean(Properties["RequireAll"]));
 		return doorVariant.gameObject;
 	}
