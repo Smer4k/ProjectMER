@@ -133,7 +133,7 @@ public sealed class ProjectMER : Plugin<Config>
 		CustomHandlersManager.UnregisterEventsHandler(InteractableEventsHandler);
 		AdminToysHandler.Unregister();
 		
-		_harmony.UnpatchAll();
+		_harmony.UnpatchAll(_harmony.Id);
 		_mapFileSystemWatcher?.Dispose();
 	}
 
