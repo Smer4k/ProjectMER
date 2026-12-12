@@ -25,7 +25,7 @@ public class SerializableDoor : SerializableObject
 
 		if (instance == null)
 		{
-			doorVariant = GameObject.Instantiate(DoorPrefab);
+			doorVariant = GameObject.Instantiate(PrefabManager.GetDoorPrefab(DoorType, RequiredPermissions));
 			if (doorVariant.TryGetComponent(out DoorRandomInitialStateExtension doorRandomInitialStateExtension))
 				GameObject.Destroy(doorRandomInitialStateExtension);
 		}
@@ -38,6 +38,7 @@ public class SerializableDoor : SerializableObject
 		doorVariant.transform.localScale = Scale;
 
 		_prevType = DoorType;
+		_hadPermissions = RequiredPermissions != DoorPermissionFlags.None;
 		SetupDoor(doorVariant);
 		
 		if (doorVariant.TryGetComponent(out NetIdWaypoint waypointBase))
@@ -58,25 +59,10 @@ public class SerializableDoor : SerializableObject
 		doorVariant.RequiredPermissions = new DoorPermissionsPolicy(RequiredPermissions, RequireAll);
 	}
 
-	private DoorVariant DoorPrefab
-	{
-		get
-		{
-			DoorVariant prefab = DoorType switch
-			{
-				DoorType.Lcz => PrefabManager.DoorLcz,
-				DoorType.Hcz => PrefabManager.DoorHcz,
-				DoorType.Ez => PrefabManager.DoorEz,
-				DoorType.Bulkdoor => PrefabManager.DoorHeavyBulk,
-				DoorType.Gate => PrefabManager.DoorGate,
-				_ => throw new InvalidOperationException(),
-			};
+	public override bool RequiresReloading => DoorType != _prevType || base.RequiresReloading ||
+		(DoorType is DoorType.Lcz or DoorType.Ez or DoorType.Gate &&
+			_hadPermissions != (RequiredPermissions != DoorPermissionFlags.None));
 
-			return prefab;
-		}
-	}
-
-	public override bool RequiresReloading => DoorType != _prevType || base.RequiresReloading;
-
+	private bool _hadPermissions;
 	internal DoorType _prevType;
 }
