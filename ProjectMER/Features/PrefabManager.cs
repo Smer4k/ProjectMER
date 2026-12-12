@@ -19,8 +19,19 @@ public static class PrefabManager
 	public static DoorVariant DoorLcz { get; private set; }
 	public static DoorVariant DoorHcz { get; private set; }
 	public static DoorVariant DoorEz { get; private set; }
+	public static DoorVariant DoorEzKeycard { get; private set; }
+	public static GameObject TeslaGate { get; private set; }
+	public static DoorVariant DoorLczKeycard { get; private set; }
+	public static DoorVariant DoorGateKeycard { get; private set; }
 	public static DoorVariant DoorHeavyBulk { get; private set; }
 	public static DoorVariant DoorGate { get; private set; }
+	public static DoorVariant DoorSzExteriorDouble { get; private set; }
+	public static DoorVariant DoorSzExteriorSingle { get; private set; }
+	public static DoorVariant DoorSzInteriorSingle { get; private set; }
+	public static DoorVariant DoorGarageWhite { get; private set; }
+	public static DoorVariant DoorGarageWhiteTall { get; private set; }
+	public static DoorVariant DoorGarageYellow { get; private set; }
+	public static DoorVariant DoorPrison { get; private set; }
 
 	public static WorkstationController Workstation { get; private set; }
 
@@ -88,8 +99,40 @@ public static class PrefabManager
 		};
 	}
 
+	internal static DoorVariant GetDoorPrefab(DoorType type, DoorPermissionFlags permissions, DoorVariant? fallback = null)
+	{
+		DoorVariant prefab = type switch
+		{
+			DoorType.Lcz when permissions != DoorPermissionFlags.None && DoorLczKeycard != null => DoorLczKeycard,
+			DoorType.Gate when permissions != DoorPermissionFlags.None && DoorGateKeycard != null => DoorGateKeycard,
+			DoorType.Lcz => DoorLcz,
+			DoorType.Hcz => DoorHcz,
+			DoorType.Ez when permissions != DoorPermissionFlags.None && DoorEzKeycard != null => DoorEzKeycard,
+			DoorType.Ez => DoorEz,
+			DoorType.Bulkdoor => DoorHeavyBulk,
+			DoorType.Gate => DoorGate,
+			DoorType.SzExteriorDouble => DoorSzExteriorDouble,
+			DoorType.SzExteriorSingle => DoorSzExteriorSingle,
+			DoorType.SzInteriorSingle => DoorSzInteriorSingle,
+			DoorType.GarageWhite => DoorGarageWhite,
+			DoorType.GarageWhiteTall => DoorGarageWhiteTall,
+			DoorType.GarageYellow => DoorGarageYellow,
+			DoorType.Prison => DoorPrison,
+			_ => fallback ?? throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown door type"),
+		};
+
+		if (prefab == null)
+			throw new InvalidOperationException($"Door prefab {type} is unavailable in SpawnablePrefabs.List.");
+
+		return prefab;
+	}
+
 	public static void Reset()
 	{
+		DoorEzKeycard = null!;
+		TeslaGate = null!;
+		DoorLczKeycard = null!;
+		DoorGateKeycard = null!;
 		Initialized = false;
 	}
 	
@@ -122,6 +165,15 @@ public static class PrefabManager
 					case "HCZ BreakableDoor":
 						DoorHcz = doorVariant;
 						continue;
+					case "Keycard BreakableDoor":
+						DoorLczKeycard = doorVariant;
+						continue;
+					case "Keycard Pryable GateDoor":
+						DoorGateKeycard = doorVariant;
+						continue;
+					case "EZ Keycard BreakableDoor":
+						DoorEzKeycard = doorVariant;
+						continue;
 					case "EZ BreakableDoor":
 						DoorEz = doorVariant;
 						continue;
@@ -130,6 +182,27 @@ public static class PrefabManager
 						continue;
 					case "Spawnable Unsecured Pryable GateDoor":
 						DoorGate = doorVariant;
+						continue;
+					case "SZ Exterior Double Door":
+						DoorSzExteriorDouble = doorVariant;
+						continue;
+					case "SZ Exterior Single door":
+						DoorSzExteriorSingle = doorVariant;
+						continue;
+					case "SZ Interior Single door":
+						DoorSzInteriorSingle = doorVariant;
+						continue;
+					case "GarageDoor_White Variant":
+						DoorGarageWhite = doorVariant;
+						continue;
+					case "GarageDoor_White_Tall":
+						DoorGarageWhiteTall = doorVariant;
+						continue;
+					case "GarageDoor_Yellow":
+						DoorGarageYellow = doorVariant;
+						continue;
+					case "Prison BreakableDoor":
+						DoorPrison = doorVariant;
 						continue;
 				}
 			}
@@ -285,6 +358,9 @@ public static class PrefabManager
 					continue;
 				case "Huge Orange Pipes Open Connector":
 					HugeOrangePipes = gameObject;
+					continue;
+				case "Tesla Gate Rework":
+					TeslaGate = gameObject;
 					continue;
 				case "Pipes Long Open Connector":
 					PipesLong = gameObject;

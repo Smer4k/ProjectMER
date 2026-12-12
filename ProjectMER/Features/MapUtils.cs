@@ -40,6 +40,7 @@ public static class MapUtils
 			{
 				if (block.BlockType is not BlockType.Teleport
 				    and not BlockType.Door
+				    and not BlockType.TeslaGate
 				    and not BlockType.Locker
 				    and not BlockType.Workstation
 				    and not BlockType.Camera
@@ -57,6 +58,7 @@ public static class MapUtils
 				{
 					BlockType.Teleport => ToolGunObjectType.Teleport,
 					BlockType.Door => ToolGunObjectType.Door,
+					BlockType.TeslaGate => ToolGunObjectType.TeslaGate,
 					BlockType.Locker => ToolGunObjectType.Locker,
 					BlockType.Workstation => ToolGunObjectType.Workstation,
 					BlockType.Camera => ToolGunObjectType.Scp079Camera,
