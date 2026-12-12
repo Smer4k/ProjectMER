@@ -15,9 +15,9 @@ public static class Schematic
 
 	internal static void OnSchematicSpawning(SchematicSpawningEventArgs ev) => SchematicSpawning?.Invoke(ev);
 
-	internal static void OnSchematicSpawned(SchematicSpawnedEventArgs ev) => SchematicSpawned.Invoke(ev);
+	internal static void OnSchematicSpawned(SchematicSpawnedEventArgs ev) => SchematicSpawned?.Invoke(ev);
 
-	internal static void OnButtonInteracted(ButtonInteractedEventArgs ev) => ButtonInteracted.Invoke(ev);
+	internal static void OnButtonInteracted(ButtonInteractedEventArgs ev) => ButtonInteracted?.Invoke(ev);
 
-	internal static void OnSchematicDestroyed(SchematicDestroyedEventArgs ev) => SchematicDestroyed.Invoke(ev);
+	internal static void OnSchematicDestroyed(SchematicDestroyedEventArgs ev) => SchematicDestroyed?.Invoke(ev);
 }

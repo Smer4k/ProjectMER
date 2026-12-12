@@ -13,7 +13,7 @@ public static class RoomExtensions
 	{
 		if (ProjectMER.Singleton.Config.UseAlwaysGlobalCoordinates)
 		{
-			return Room.List.First(x => x.Base != null && x.Zone == FacilityZone.Surface);
+			return Room.List.First(x => x.Base != null && x.Name == RoomName.SzExterior);
 		}
 		return Room.TryGetRoomAtPosition(position, out Room? room) ? room : Room.List.First(x => x.Base != null && x.Name == RoomName.SzExterior);
 	}

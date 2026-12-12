@@ -1,6 +1,7 @@
 using AdminToys;
 using Interactables.Interobjects.DoorUtils;
 using InventorySystem.Items.Firearms.Attachments;
+using LabApi.Features.Networking;
 using MapGeneration.Distributors;
 using Mirror;
 using ProjectMER.Features.Enums;
@@ -96,7 +97,8 @@ public static class PrefabManager
 	{
 		if (Initialized)
 			return;
-		foreach (GameObject gameObject in NetworkClient.prefabs.Values)
+		
+		foreach (GameObject gameObject in SpawnablePrefabs.List)
 		{
 			if (gameObject.TryGetComponent(out PrimitiveObjectToy primitiveObjectToy))
 			{
