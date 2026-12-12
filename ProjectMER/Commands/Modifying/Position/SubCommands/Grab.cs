@@ -53,7 +53,9 @@ public class Grab : ICommand
 			GrabbingPlayers.Remove(player);
 
 			Room room = mapEditorObject.Room;
-			mapEditorObject.Base.Position = room.Zone == FacilityZone.Surface ? mapEditorObject.transform.position : mapEditorObject.Room.Transform.InverseTransformPoint(mapEditorObject.transform.position);
+			mapEditorObject.Base.Position = room.Name == RoomName.SzExterior ? mapEditorObject.transform.position 
+				: mapEditorObject.Room.Transform.InverseTransformPoint(mapEditorObject.transform.position);
+			
 			mapEditorObject.UpdateObjectAndCopies();
 			if (mapEditorObject.Base is SerializableSchematic _)
 			{

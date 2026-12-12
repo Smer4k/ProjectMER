@@ -28,7 +28,7 @@ public static class ToolGunHandler
 	{
 		Room room = RoomExtensions.GetRoomAtPosition(position);
 
-		position = room.Zone == FacilityZone.Surface ? position : room.Transform.InverseTransformPoint(position);
+		position = room.Name == RoomName.SzExterior ? position : room.Transform.InverseTransformPoint(position);
 		string roomId = room.GetRoomStringId();
 
 		MapSchematic map = MapUtils.UntitledMap;
@@ -80,7 +80,7 @@ public static class ToolGunHandler
 	{
 		Room room = RoomExtensions.GetRoomAtPosition(position);
 
-		position = room.Zone == FacilityZone.Surface ? position : room.Transform.InverseTransformPoint(position);
+		position = room.Name == RoomName.SzExterior ? position : room.Transform.InverseTransformPoint(position);
 		string roomId = room.GetRoomStringId();
 
 		MapSchematic map = MapUtils.UntitledMap;

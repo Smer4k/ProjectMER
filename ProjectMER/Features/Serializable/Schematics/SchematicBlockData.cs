@@ -523,7 +523,10 @@ public class SchematicBlockData
 		//fb
         Pickup fallback = Pickup.Create(
             (ItemType)Convert.ToInt32(Properties["ItemType"]),
-            Vector3.zero
+            Vector3.zero,
+            Quaternion.identity,
+            Vector3.one,
+            false
         )!;
 
         if (Properties.ContainsKey("Locked"))
