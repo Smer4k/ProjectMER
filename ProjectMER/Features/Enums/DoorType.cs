@@ -11,4 +11,11 @@ public enum DoorType
 	Bulkdoor = 3,
 	HeavyBulkDoor = 3,
 	Gate = 4,
+	SzExteriorDouble = 5,
+	SzExteriorSingle = 6,
+	SzInteriorSingle = 7,
+	GarageWhite = 8,
+	GarageWhiteTall = 9,
+	GarageYellow = 10,
+	Prison = 11,
 }
