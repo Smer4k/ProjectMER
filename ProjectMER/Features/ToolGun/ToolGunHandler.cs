@@ -76,7 +76,7 @@ public static class ToolGunHandler
 		}
 	}
 
-	public static async Awaitable AsyncCreateObject(Vector3 position, ToolGunObjectType objectType, string schematicName = "")
+	public static async Awaitable AsyncCreateObject(Vector3 position, ToolGunObjectType objectType, string schematicName = "", Player? selectingPlayer = null)
 	{
 		Room room = RoomExtensions.GetRoomAtPosition(position);
 
@@ -118,6 +118,10 @@ public static class ToolGunHandler
 
 		if (map.TryAddElement(id, serializableObject))
 			await map.AsyncSpawnObject(id, serializableObject);
+
+		if (selectingPlayer != null && ProjectMER.Singleton.Config?.AutoSelect == true &&
+			map.SpawnedObjects.FirstOrDefault(x => x.Id == id) is { } spawned)
+			SelectObject(selectingPlayer, spawned);
 
 		foreach (MapEditorObject mapEditorObject in map.SpawnedObjects)
 		{
