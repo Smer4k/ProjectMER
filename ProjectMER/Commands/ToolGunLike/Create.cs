@@ -102,7 +102,7 @@ public class Create : ICommand
 			return false;
 		}
 
-		_ = ToolGunHandler.AsyncCreateObject(position, ToolGunObjectType.Schematic, objectName);
+		_ = ToolGunHandler.AsyncCreateObject(position, ToolGunObjectType.Schematic, objectName, player);
 		response = $"{objectName} has been successfully spawned!";
 		return true;
 	}
