@@ -14,11 +14,13 @@ using UnityEngine;
 using Utf8Json;
 using YamlDotNet.Core;
 using CameraType = ProjectMER.Features.Enums.CameraType;
+using System.Collections.Concurrent;
 
 namespace ProjectMER.Features;
 
 public static class MapUtils
 {
+	private static readonly ConcurrentDictionary<string, SchematicObjectDataList> SchematicDataCache = new(StringComparer.OrdinalIgnoreCase);
 	public const string UntitledMapName = "Untitled";
 
 	public static MapSchematic UntitledMap => LoadedMaps.GetOrAdd(UntitledMapName, () => new(UntitledMapName));
@@ -59,6 +61,7 @@ public static class MapUtils
 					BlockType.Teleport => ToolGunObjectType.Teleport,
 					BlockType.Door => ToolGunObjectType.Door,
 					BlockType.TeslaGate => ToolGunObjectType.TeslaGate,
+					BlockType.Elevator => ToolGunObjectType.Schematic,
 					BlockType.Locker => ToolGunObjectType.Locker,
 					BlockType.Workstation => ToolGunObjectType.Workstation,
 					BlockType.Camera => ToolGunObjectType.Scp079Camera,
@@ -99,6 +102,14 @@ public static class MapUtils
 						serializableDoor.RequiredPermissions =
 							(DoorPermissionFlags)Convert.ToUInt16(block.Properties["RequiredPermissions"]);
 						serializableDoor.RequireAll = Convert.ToBoolean(block.Properties["RequireAll"]);
+						break;
+					case SerializableElevator serializableElevator:
+						if (block.Properties.TryGetValue(nameof(ElevatorType), out object elevatorType))
+						{
+							serializableElevator.ElevatorType = elevatorType is string text
+								? Enum.Parse<ElevatorType>(text, true)
+								: (ElevatorType)Convert.ToInt32(elevatorType);
+						}
 						break;
 					case SerializableWorkstation serializableWorkstation:
 						serializableWorkstation.IsInteractable = Convert.ToBoolean(block.Properties["IsInteractable"]);
@@ -258,7 +269,7 @@ public static class MapUtils
 			{
 				Directory.CreateDirectory(schematicDirPath);
 				File.Move(misplacedSchematicJsonPath, schematicJsonPath);
-				return GetSchematicDataByName(schematicName);
+				return LoadSchematicData(schematicJsonPath, schematicDirPath);
 			}
 
 			string error = $"Failed to load schematic data: Directory {schematicName} does not exist!";
@@ -272,7 +283,7 @@ public static class MapUtils
 			if (File.Exists(misplacedSchematicJsonPath))
 			{
 				File.Move(misplacedSchematicJsonPath, schematicJsonPath);
-				return GetSchematicDataByName(schematicName);
+				return LoadSchematicData(schematicJsonPath, schematicDirPath);
 			}
 
 			string error = $"Failed to load schematic data: File {schematicName}.json does not exist!";
@@ -282,8 +293,7 @@ public static class MapUtils
 
 		try
 		{
-			data = JsonSerializer.Deserialize<SchematicObjectDataList>(File.ReadAllText(schematicJsonPath));
-			data.Path = schematicDirPath;
+			return LoadSchematicData(schematicJsonPath, schematicDirPath);
 		}
 		catch (JsonParsingException e)
 		{
@@ -323,7 +333,7 @@ public static class MapUtils
 			{
 				Directory.CreateDirectory(schematicDirPath);
 				File.Move(misplacedSchematicJsonPath, schematicJsonPath);
-				return GetSchematicDataByName(folderPath, schematicName);
+				return LoadSchematicData(schematicJsonPath, schematicDirPath);
 			}
 
 			string error = $"Failed to load schematic data: Directory {schematicName} does not exist in {folderPath}!";
@@ -337,7 +347,7 @@ public static class MapUtils
 			if (File.Exists(misplacedSchematicJsonPath))
 			{
 				File.Move(misplacedSchematicJsonPath, schematicJsonPath);
-				return GetSchematicDataByName(folderPath, schematicName);
+				return LoadSchematicData(schematicJsonPath, schematicDirPath);
 			}
 
 			string error = $"Failed to load schematic data: File {schematicName}.json does not exist in {folderPath}!";
@@ -347,8 +357,7 @@ public static class MapUtils
 
 		try
 		{
-			data = JsonSerializer.Deserialize<SchematicObjectDataList>(File.ReadAllText(schematicJsonPath));
-			data.Path = schematicDirPath;
+			return LoadSchematicData(schematicJsonPath, schematicDirPath);
 		}
 		catch (JsonParsingException e)
 		{
@@ -357,6 +366,18 @@ public static class MapUtils
 			throw new JsonParsingException(error);
 		}
 
+		return data;
+	}
+
+	private static SchematicObjectDataList LoadSchematicData(string jsonPath, string schematicDirectory)
+	{
+		string fullPath = Path.GetFullPath(jsonPath);
+		if (SchematicDataCache.TryGetValue(fullPath, out SchematicObjectDataList cached))
+			return cached;
+
+		SchematicObjectDataList data = JsonSerializer.Deserialize<SchematicObjectDataList>(File.ReadAllText(fullPath));
+		data.Path = schematicDirectory;
+		SchematicDataCache.TryAdd(fullPath, data);
 		return data;
 	}
 
