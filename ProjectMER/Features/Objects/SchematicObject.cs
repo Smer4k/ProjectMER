@@ -1,5 +1,6 @@
 using AdminToys;
 using InventorySystem.Items.Pickups;
+using Interactables.Interobjects;
 using LabApi.Features.Wrappers;
 using MEC;
 using Mirror;
@@ -9,11 +10,13 @@ using ProjectMER.Features.ClientSideToys;
 using ProjectMER.Features.Enums;
 using ProjectMER.Features.Serializable;
 using ProjectMER.Features.Serializable.Schematics;
+using ProjectMER.Patches;
 using UnityEngine;
 using Utf8Json;
 using Utils.NonAllocLINQ;
 using Locker = MapGeneration.Distributors.Locker;
 using Object = UnityEngine.Object;
+using NativeElevatorDoor = Interactables.Interobjects.ElevatorDoor;
 
 namespace ProjectMER.Features.Objects;
 
@@ -146,6 +149,8 @@ public class SchematicObject : MonoBehaviour
 		ActionsByObjectId.Clear();
 
 		CreateRecursiveFromID(data.RootObjectId, data.Blocks, transform);
+		BindElevatorReferences(data.Blocks);
+		SpawnElevatorNetworkObjects(data.Blocks);
 		AddRigidbodies();
 		AddAnimators();
 		
@@ -210,6 +215,8 @@ public class SchematicObject : MonoBehaviour
 		{
 			return null;
 		}
+		BindElevatorReferences(data.Blocks);
+		SpawnElevatorNetworkObjects(data.Blocks);
 		AddRigidbodies();
 		AddAnimators();
 
@@ -422,11 +429,15 @@ public class SchematicObject : MonoBehaviour
 		
 		if (gameObject == null)
 			return null;
+
+		if (block.BlockType == BlockType.Elevator)
+			ElevatorChamberInitialSequenceRegistration.Register(gameObject);
 		
 		if (block.BlockType == BlockType.Camera)
 			gameObject.GetComponent<Scp079CameraToy>()?.SetRoom(null, null);
 
-		if (block.BlockType != BlockType.Teleport && block.BlockType != BlockType.PlayerSpawnPoint)
+		if (block.BlockType is not BlockType.Teleport and not BlockType.PlayerSpawnPoint and
+		    not BlockType.Elevator and not BlockType.ElevatorDoor)
 			NetworkServer.Spawn(gameObject);
 		
 		ObjectFromId.Add(block.ObjectId, gameObject.transform);
@@ -633,6 +644,184 @@ public class SchematicObject : MonoBehaviour
 				connector.ConnectedZones.Add(zone);
 			}
 		}
+	}
+
+	private void BindElevatorReferences(List<SchematicBlockData> blocks)
+	{
+		foreach (SchematicBlockData elevatorBlock in blocks)
+		{
+			if (elevatorBlock.BlockType != BlockType.Elevator || elevatorBlock.Properties == null)
+			{
+				continue;
+			}
+
+			if (!ObjectFromId.TryGetValue(elevatorBlock.ObjectId, out Transform elevatorTransform) ||
+			    !elevatorTransform.TryGetComponent(out ElevatorChamber chamber))
+			{
+				Logger.Warn($"Could not find spawned elevator chamber for '{elevatorBlock.Name}'.");
+				continue;
+			}
+
+			string? topDoorId = GetDoorId(elevatorBlock.Properties, "TopElevatorDoorId", "ElevatorDoorId");
+			string? bottomDoorId = GetDoorId(elevatorBlock.Properties, "BottomElevatorDoorId");
+			if (topDoorId == null && bottomDoorId == null)
+			{
+				Logger.Warn($"Elevator '{elevatorBlock.Name}' has no serialized elevator door IDs. Recompile the schematic with both doors assigned.");
+				continue;
+			}
+			if (elevatorBlock.Properties.ContainsKey("TopElevatorDoorId") &&
+			    (topDoorId == null || bottomDoorId == null))
+			{
+				Logger.Warn($"Elevator '{elevatorBlock.Name}' has an incomplete top/bottom door reference. Assign both doors and recompile the schematic.");
+				continue;
+			}
+
+			NativeElevatorDoor? topDoor;
+			NativeElevatorDoor? bottomDoor;
+			if (topDoorId != null && topDoorId == bottomDoorId)
+			{
+				List<NativeElevatorDoor> matchingDoors = FindElevatorDoors(elevatorBlock, blocks, topDoorId)
+					.OrderBy(door => (door.transform.position - elevatorTransform.position).sqrMagnitude)
+					.Take(2)
+					.OrderBy(door => door.transform.position.y)
+					.ToList();
+				if (matchingDoors.Count < 2)
+				{
+					Logger.Warn($"Elevator '{elevatorBlock.Name}' uses the same ID for both doors, but fewer than two matching door objects were found.");
+					continue;
+				}
+
+				bottomDoor = matchingDoors.FirstOrDefault();
+				topDoor = matchingDoors.LastOrDefault();
+				Logger.Warn($"Elevator '{elevatorBlock.Name}' has a duplicate door ID '{topDoorId}'. " +
+				            "Using the two nearest matching doors as its lower and upper doors.");
+			}
+			else
+			{
+				topDoor = FindElevatorDoor(elevatorBlock, blocks, "top", topDoorId);
+				bottomDoor = FindElevatorDoor(elevatorBlock, blocks, "bottom", bottomDoorId);
+			}
+
+			if (topDoor == null && bottomDoor == null)
+				continue;
+
+			if (topDoorId != null && topDoor == null || bottomDoorId != null && bottomDoor == null)
+				continue;
+
+			if (!ElevatorChamberInitialSequenceRegistration.BindDoors(chamber, topDoor, bottomDoor))
+				continue;
+		}
+	}
+
+	private void SpawnElevatorNetworkObjects(List<SchematicBlockData> blocks)
+	{
+		foreach (SchematicBlockData block in blocks.Where(block => block.BlockType == BlockType.ElevatorDoor))
+		{
+			if (!ObjectFromId.TryGetValue(block.ObjectId, out Transform doorTransform))
+				continue;
+
+			foreach (NativeElevatorDoor door in doorTransform.GetComponentsInChildren<NativeElevatorDoor>(true))
+				door.enabled = true;
+
+			SpawnElevatorNetworkObject(block, doorTransform.gameObject);
+			if (block.Properties.TryGetValue("IsOpen", out object isOpen))
+				foreach (NativeElevatorDoor door in doorTransform.GetComponentsInChildren<NativeElevatorDoor>(true))
+					door.NetworkTargetState = Convert.ToBoolean(isOpen);
+		}
+
+		foreach (SchematicBlockData block in blocks.Where(block => block.BlockType == BlockType.Elevator))
+		{
+			if (!ObjectFromId.TryGetValue(block.ObjectId, out Transform elevatorTransform))
+				continue;
+
+			if (!elevatorTransform.TryGetComponent(out ElevatorChamber templateChamber) ||
+			    !ElevatorChamberInitialSequenceRegistration.BoundDoors.ContainsKey(templateChamber))
+			{
+				Logger.Error($"Skipping elevator '{block.Name}' because it has no valid two-door binding.");
+				continue;
+			}
+
+			try
+			{
+				if (block.Properties.TryGetValue("ElevatorName", out object name) && name is string displayName && !string.IsNullOrWhiteSpace(displayName))
+				{
+					templateChamber.name = displayName;
+					ElevatorChamberInitialSequenceRegistration.SetGroupName(templateChamber, displayName);
+				}
+				ElevatorChamberInitialSequenceRegistration.SpawnBoundChamber(templateChamber);
+			}
+			catch (Exception exception)
+			{
+				Logger.Error($"Failed to spawn schematic elevator '{block.Name}': {exception}");
+			}
+		}
+	}
+
+	private static void SpawnElevatorNetworkObject(SchematicBlockData block, GameObject gameObject)
+	{
+		NetworkIdentity? identity = gameObject.GetComponent<NetworkIdentity>();
+		if (identity == null)
+		{
+			Logger.Error($"Cannot spawn {block.BlockType} '{block.Name}' because its root has no NetworkIdentity.");
+			return;
+		}
+
+		NetworkServer.Spawn(gameObject);
+		int rendererCount = gameObject.GetComponentsInChildren<Renderer>(true).Length;
+	}
+
+	private static string? GetDoorId(Dictionary<string, object> properties, string propertyName, string? legacyPropertyName = null)
+	{
+		if (properties.TryGetValue(propertyName, out object doorIdValue))
+			return Convert.ToString(doorIdValue);
+
+		if (legacyPropertyName != null && properties.TryGetValue(legacyPropertyName, out doorIdValue))
+			return Convert.ToString(doorIdValue);
+
+		return null;
+	}
+
+	private NativeElevatorDoor? FindElevatorDoor(
+		SchematicBlockData elevatorBlock,
+		List<SchematicBlockData> blocks,
+		string position,
+		string? doorId)
+	{
+		NativeElevatorDoor? door = FindElevatorDoors(elevatorBlock, blocks, doorId).FirstOrDefault();
+		if (door == null)
+		{
+			Logger.Warn($"Could not find {position} elevator door '{doorId}' for '{elevatorBlock.Name}'.");
+			return null;
+		}
+
+		return door;
+	}
+
+	private List<NativeElevatorDoor> FindElevatorDoors(
+		SchematicBlockData elevatorBlock,
+		List<SchematicBlockData> blocks,
+		string? doorId)
+	{
+		if (string.IsNullOrEmpty(doorId))
+			return [];
+		string? elevatorId = elevatorBlock.Properties != null && elevatorBlock.Properties.TryGetValue("Id", out object elevatorIdValue)
+			? Convert.ToString(elevatorIdValue)
+			: null;
+
+		return blocks
+			.Where(block => block.BlockType == BlockType.ElevatorDoor && block.Properties != null &&
+			                block.Properties.TryGetValue("Id", out object idValue) &&
+			                Convert.ToString(idValue) == doorId &&
+			                (elevatorId == null || !block.Properties.TryGetValue("ElevatorId", out object ownerValue) ||
+			                 Convert.ToString(ownerValue) == elevatorId))
+			.Select(block => ObjectFromId.TryGetValue(block.ObjectId, out Transform doorTransform) &&
+			                doorTransform.TryGetComponent(out NativeElevatorDoor door)
+				? door
+				: null)
+			.Where(door => door != null)
+			.Cast<NativeElevatorDoor>()
+			.Distinct()
+			.ToList();
 	}
 
 
