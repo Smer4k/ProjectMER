@@ -20,7 +20,10 @@ namespace ProjectMER.Features;
 
 public static class MapUtils
 {
-	private static readonly ConcurrentDictionary<string, SchematicObjectDataList> SchematicDataCache = new(StringComparer.OrdinalIgnoreCase);
+	private static readonly TimeSpan SchematicCacheLifetime = TimeSpan.FromSeconds(90);
+	private static readonly ConcurrentDictionary<string, 
+			(SchematicObjectDataList Data, DateTime LastWriteUtc, DateTime ExpiresUtc)> SchematicDataCache = new();
+
 	public const string UntitledMapName = "Untitled";
 
 	public static MapSchematic UntitledMap => LoadedMaps.GetOrAdd(UntitledMapName, () => new(UntitledMapName));
@@ -42,7 +45,6 @@ public static class MapUtils
 			{
 				if (block.BlockType is not BlockType.Teleport
 				    and not BlockType.Door
-				    and not BlockType.TeslaGate
 				    and not BlockType.Locker
 				    and not BlockType.Workstation
 				    and not BlockType.Camera
@@ -60,8 +62,6 @@ public static class MapUtils
 				{
 					BlockType.Teleport => ToolGunObjectType.Teleport,
 					BlockType.Door => ToolGunObjectType.Door,
-					BlockType.TeslaGate => ToolGunObjectType.TeslaGate,
-					BlockType.Elevator => ToolGunObjectType.Schematic,
 					BlockType.Locker => ToolGunObjectType.Locker,
 					BlockType.Workstation => ToolGunObjectType.Workstation,
 					BlockType.Camera => ToolGunObjectType.Scp079Camera,
@@ -102,14 +102,6 @@ public static class MapUtils
 						serializableDoor.RequiredPermissions =
 							(DoorPermissionFlags)Convert.ToUInt16(block.Properties["RequiredPermissions"]);
 						serializableDoor.RequireAll = Convert.ToBoolean(block.Properties["RequireAll"]);
-						break;
-					case SerializableElevator serializableElevator:
-						if (block.Properties.TryGetValue(nameof(ElevatorType), out object elevatorType))
-						{
-							serializableElevator.ElevatorType = elevatorType is string text
-								? Enum.Parse<ElevatorType>(text, true)
-								: (ElevatorType)Convert.ToInt32(elevatorType);
-						}
 						break;
 					case SerializableWorkstation serializableWorkstation:
 						serializableWorkstation.IsInteractable = Convert.ToBoolean(block.Properties["IsInteractable"]);
@@ -372,12 +364,14 @@ public static class MapUtils
 	private static SchematicObjectDataList LoadSchematicData(string jsonPath, string schematicDirectory)
 	{
 		string fullPath = Path.GetFullPath(jsonPath);
-		if (SchematicDataCache.TryGetValue(fullPath, out SchematicObjectDataList cached))
-			return cached;
+		DateTime lastWriteUtc = File.GetLastWriteTimeUtc(fullPath);
+		if (SchematicDataCache.TryGetValue(fullPath, out var cached) &&
+		    cached.LastWriteUtc == lastWriteUtc && DateTime.UtcNow < cached.ExpiresUtc)
+			return cached.Data;
 
 		SchematicObjectDataList data = JsonSerializer.Deserialize<SchematicObjectDataList>(File.ReadAllText(fullPath));
 		data.Path = schematicDirectory;
-		SchematicDataCache.TryAdd(fullPath, data);
+		SchematicDataCache[fullPath] = (data, lastWriteUtc, DateTime.UtcNow + SchematicCacheLifetime);
 		return data;
 	}
 

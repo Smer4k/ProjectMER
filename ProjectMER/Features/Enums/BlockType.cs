@@ -62,4 +62,6 @@ public enum BlockType
 	Generator = 42,
 	CameraTransfer = 43,
 	TeslaGate = 44,
+	Elevator = 45,
+	ElevatorDoor = 46
 }

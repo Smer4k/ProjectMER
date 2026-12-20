@@ -1,4 +1,5 @@
 using AdminToys;
+using Interactables.Interobjects;
 using Interactables.Interobjects.DoorUtils;
 using InventorySystem.Items.Firearms.Attachments;
 using LabApi.Features.Networking;
@@ -20,7 +21,6 @@ public static class PrefabManager
 	public static DoorVariant DoorHcz { get; private set; }
 	public static DoorVariant DoorEz { get; private set; }
 	public static DoorVariant DoorEzKeycard { get; private set; }
-	public static GameObject TeslaGate { get; private set; }
 	public static DoorVariant DoorLczKeycard { get; private set; }
 	public static DoorVariant DoorGateKeycard { get; private set; }
 	public static DoorVariant DoorHeavyBulk { get; private set; }
@@ -78,13 +78,32 @@ public static class PrefabManager
 	public static GameObject AngledFences { get; private set; }
 	public static GameObject HugeOrangePipes { get; private set; }
 	public static GameObject PipesLong { get; private set; }
+	
+	public static ElevatorDoor ElevatorDoor { get; private set; }
+	public static ElevatorDoor ElevatorDoorGateA { get; private set; }
 
+	public static ElevatorChamber ElevatorChamber { get; private set; }
+	public static ElevatorChamber ElevatorGateAChamber { get; private set; }
+	public static ElevatorChamber DiagonalCargoElevatorGateB { get; private set; }
+	public static ElevatorChamber ElevatorChamberNuke { get; private set; }
+	public static ElevatorChamber ElevatorChamberCargo { get; private set; }
+	public static ElevatorChamber Scp914ElevatorChamber { get; private set; }
+	public static ElevatorChamber MiniwaveElevatorChamber { get; private set; }
+	public static ElevatorChamber ElevatorChamberGates { get; private set; }
+	
+	public static GameObject TeslaGate { get; private set; }
+	
 	public static Scp079Generator Generator { get; private set; }
 	
 	public static bool Initialized { get; private set; }
 	
 	public static GameObject GetMirrorPrefab(MirrorPrefabType type)
 	{
+		if (!Initialized)
+		{
+			RegisterPrefabs();
+		}
+		
 		return type switch
 		{
 			MirrorPrefabType.BrokenElectricalBox => BrokenElectricalBox,
@@ -99,8 +118,57 @@ public static class PrefabManager
 		};
 	}
 
+	public static ElevatorDoor GetElevatorDoor(ElevatorDoorType type)
+	{
+		if (!Initialized)
+		{
+			RegisterPrefabs();
+		}
+
+		ElevatorDoor prefab = type switch
+		{
+			ElevatorDoorType.ElevatorDoor => ElevatorDoor,
+			ElevatorDoorType.ElevatorDoorGateA => ElevatorDoorGateA,
+			_ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
+		};
+		if (prefab == null)
+			throw new InvalidOperationException($"Elevator door prefab {type} is unavailable in SpawnablePrefabs.List.");
+
+		return prefab;
+	}
+
+	public static ElevatorChamber GetElevatorPrefab(ElevatorType type)
+	{
+		if (!Initialized)
+		{
+			RegisterPrefabs();
+		}
+		
+		ElevatorChamber prefab = type switch
+		{
+			ElevatorType.ElevatorChamber => ElevatorChamber,
+			ElevatorType.ElevatorGateAChamber => ElevatorGateAChamber,
+			ElevatorType.DiagonalCargoElevatorGateB => DiagonalCargoElevatorGateB,
+			ElevatorType.ElevatorChamberNuke => ElevatorChamberNuke,
+			ElevatorType.ElevatorChamberCargo => ElevatorChamberCargo,
+			ElevatorType.Scp914ElevatorChamber => Scp914ElevatorChamber,
+			ElevatorType.MiniwaveElevatorChamber => MiniwaveElevatorChamber,
+			ElevatorType.ElevatorChamberGates => ElevatorChamberGates,
+			_ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
+		};
+		if (prefab == null)
+			throw new InvalidOperationException($"Elevator chamber prefab {type} is unavailable in SpawnablePrefabs.List.");
+
+		return prefab;
+	}
+
 	internal static DoorVariant GetDoorPrefab(DoorType type, DoorPermissionFlags permissions, DoorVariant? fallback = null)
 	{
+		if (!Initialized)
+		{
+			RegisterPrefabs();
+		}
+		
 		DoorVariant prefab = type switch
 		{
 			DoorType.Lcz when permissions != DoorPermissionFlags.None && DoorLczKeycard != null => DoorLczKeycard,
@@ -143,6 +211,7 @@ public static class PrefabManager
 		
 		foreach (GameObject gameObject in SpawnablePrefabs.List)
 		{
+			Logger.Info(gameObject.name);
 			if (gameObject.TryGetComponent(out PrimitiveObjectToy primitiveObjectToy))
 			{
 				PrimitiveObject = primitiveObjectToy;
@@ -155,6 +224,16 @@ public static class PrefabManager
 				continue;
 			}
 			
+			if (gameObject.TryGetComponent(out ElevatorDoor elevatorDoor))
+			{
+				string name = gameObject.name.Replace(" ", string.Empty);
+				if (name.Equals(nameof(ElevatorDoor), StringComparison.OrdinalIgnoreCase))
+					ElevatorDoor = elevatorDoor;
+				else if (name.Equals(nameof(ElevatorDoorGateA), StringComparison.OrdinalIgnoreCase))
+					ElevatorDoorGateA = elevatorDoor;
+				continue;
+			}
+
 			if (gameObject.TryGetComponent(out DoorVariant doorVariant))
 			{
 				switch (gameObject.name)
@@ -370,6 +449,38 @@ public static class PrefabManager
 			if (gameObject.TryGetComponent(out Scp079Generator scp079Generator))
 			{
 				Generator = scp079Generator;
+				continue;
+			}
+
+			if (gameObject.TryGetComponent(out ElevatorChamber elevatorChamber))
+			{
+				switch (gameObject.name)
+				{
+					case "ElevatorChamber":
+						ElevatorChamber = elevatorChamber;
+						break;
+					case "Elevator Gate A Chamber":
+						ElevatorGateAChamber = elevatorChamber;
+						break;
+					case "DiagonalCargoElevator_GateB":
+						DiagonalCargoElevatorGateB = elevatorChamber;
+						break;
+					case "ElevatorChamberNuke":
+						ElevatorChamberNuke = elevatorChamber;
+						break;
+					case "ElevatorChamberCargo":
+						ElevatorChamberCargo = elevatorChamber;
+						break;
+					case "Scp914ElevatorChamber":
+						Scp914ElevatorChamber = elevatorChamber;
+						break;
+					case "MiniwaveElevator-chamber":
+						MiniwaveElevatorChamber = elevatorChamber;
+						break;
+					case "ElevatorChamber Gates":
+						ElevatorChamberGates = elevatorChamber;
+						break;
+				}
 				continue;
 			}
 		}

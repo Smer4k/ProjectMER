@@ -125,7 +125,10 @@ public class ToolGunItem
 	{
 		if (CreateMode)
 		{
-			if (!ServerSpecificSettingsSync.TryGetSettingOfUser(player.ReferenceHub, ProjectMER.MerSettingId, out SSDropdownSetting dropdownSetting) || !dropdownSetting.TryGetSyncSelectionText(out string schematicName))
+			string schematicName = string.Empty;
+			if (SelectedObjectToSpawn == ToolGunObjectType.Schematic &&
+			    (!ServerSpecificSettingsSync.TryGetSettingOfUser(player.ReferenceHub, ProjectMER.MerSettingId, out SSDropdownSetting dropdownSetting) ||
+			     !dropdownSetting.TryGetSyncSelectionText(out schematicName)))
 				return;
 
 			ToolGunHandler.CreateObject(player, SelectedObjectToSpawn, schematicName);

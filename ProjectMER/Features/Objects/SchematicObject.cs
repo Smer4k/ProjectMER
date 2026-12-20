@@ -10,7 +10,7 @@ using ProjectMER.Features.ClientSideToys;
 using ProjectMER.Features.Enums;
 using ProjectMER.Features.Serializable;
 using ProjectMER.Features.Serializable.Schematics;
-using ProjectMER.Patches;
+using ProjectMER.Features.Elevators;
 using UnityEngine;
 using Utf8Json;
 using Utils.NonAllocLINQ;
@@ -431,7 +431,7 @@ public class SchematicObject : MonoBehaviour
 			return null;
 
 		if (block.BlockType == BlockType.Elevator)
-			ElevatorChamberInitialSequenceRegistration.Register(gameObject);
+			ElevatorSpawner.Register(gameObject);
 		
 		if (block.BlockType == BlockType.Camera)
 			gameObject.GetComponent<Scp079CameraToy>()?.SetRoom(null, null);
@@ -708,7 +708,7 @@ public class SchematicObject : MonoBehaviour
 			if (topDoorId != null && topDoor == null || bottomDoorId != null && bottomDoor == null)
 				continue;
 
-			if (!ElevatorChamberInitialSequenceRegistration.BindDoors(chamber, topDoor, bottomDoor))
+			if (!ElevatorRegistry.BindDoors(chamber, topDoor, bottomDoor))
 				continue;
 		}
 	}
@@ -735,7 +735,7 @@ public class SchematicObject : MonoBehaviour
 				continue;
 
 			if (!elevatorTransform.TryGetComponent(out ElevatorChamber templateChamber) ||
-			    !ElevatorChamberInitialSequenceRegistration.BoundDoors.ContainsKey(templateChamber))
+			    !ElevatorRegistry.IsRegistered(templateChamber))
 			{
 				Logger.Error($"Skipping elevator '{block.Name}' because it has no valid two-door binding.");
 				continue;
@@ -746,9 +746,9 @@ public class SchematicObject : MonoBehaviour
 				if (block.Properties.TryGetValue("ElevatorName", out object name) && name is string displayName && !string.IsNullOrWhiteSpace(displayName))
 				{
 					templateChamber.name = displayName;
-					ElevatorChamberInitialSequenceRegistration.SetGroupName(templateChamber, displayName);
+					ElevatorRegistry.SetGroupName(templateChamber, displayName);
 				}
-				ElevatorChamberInitialSequenceRegistration.SpawnBoundChamber(templateChamber);
+				ElevatorSpawner.SpawnBoundChamber(templateChamber);
 			}
 			catch (Exception exception)
 			{

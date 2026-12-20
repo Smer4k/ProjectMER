@@ -7,19 +7,16 @@ namespace ProjectMER.Features.Serializable;
 
 public sealed class SerializableTeslaGate : SerializableObject
 {
-	internal static GameObject Create()
-	{
-		var prefab = PrefabManager.TeslaGate;
-		if (prefab == null)
-			throw new InvalidOperationException("Tesla Gate Rework prefab unavailable.");
-
-		return GameObject.Instantiate(prefab);
-	}
-
 	public override GameObject SpawnOrUpdateObject(Room? room = null, GameObject? instance = null)
 	{
 		if (instance == null)
-			instance = Create();
+		{
+			var prefab = PrefabManager.TeslaGate;
+			if (prefab == null)
+				throw new InvalidOperationException("Tesla Gate Rework prefab unavailable.");
+			
+			instance = GameObject.Instantiate(prefab);
+		}
 		else
 			NetworkServer.UnSpawn(instance);
 

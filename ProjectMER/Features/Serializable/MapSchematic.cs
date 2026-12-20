@@ -56,6 +56,8 @@ public class MapSchematic
 	
 	public Dictionary<string, SerializableGenerator> Generators { get; set; } = [];
 
+	public Dictionary<string, SerializableTeslaGate> TeslaGates { get; set; } = [];
+
 	public List<MapEditorObject> SpawnedObjects = [];
 
 	public MapSchematic Merge(MapSchematic other)
@@ -76,6 +78,7 @@ public class MapSchematic
 		Waypoints.AddRange(other.Waypoints);
 		PlayerBlockers.AddRange(other.PlayerBlockers);
 		Generators.AddRange(other.Generators);
+		TeslaGates.AddRange(other.TeslaGates);
 		Schematics.AddRange(other.Schematics);
 
 		return this;
@@ -122,6 +125,7 @@ public class MapSchematic
 		Waypoints.ForEach(kVP => SpawnObject(kVP.Key, kVP.Value));
 		PlayerBlockers.ForEach(kVP => SpawnObject(kVP.Key, kVP.Value));
 		Generators.ForEach(kVP => SpawnObject(kVP.Key, kVP.Value));
+		TeslaGates.ForEach(kVP => SpawnObject(kVP.Key, kVP.Value));
 		
 		if (ProjectMER.Singleton.Config.BackwardСompatibility)
 			Schematics.ForEach(kVP => SpawnObject(kVP.Key, kVP.Value));
@@ -233,6 +237,9 @@ public class MapSchematic
 		if (Generators.TryAdd(id, serializableObject))
 			return true;
 
+		if (TeslaGates.TryAdd(id, serializableObject))
+			return true;
+
 		IsDirty = dirtyPrevValue;
 		return false;
 	}
@@ -291,6 +298,9 @@ public class MapSchematic
 			return true;
 		
 		if (Generators.Remove(id))
+			return true;
+
+		if (TeslaGates.Remove(id))
 			return true;
 
 		IsDirty = dirtyPrevValue;

@@ -2,6 +2,7 @@ using AdminToys;
 using CommandSystem.Commands.Shared;
 using FastResources;
 using Footprinting;
+using Interactables.Interobjects;
 using Interactables.Interobjects.DoorUtils;
 using InventorySystem.Items;
 using InventorySystem.Items.Firearms.Attachments;
@@ -13,6 +14,7 @@ using Mirror;
 using PlayerRoles;
 using ProjectMER.Events.Handlers.Internal;
 using ProjectMER.Features.ClientSideToys;
+using ProjectMER.Features.Elevators;
 using ProjectMER.Features.Enums;
 using ProjectMER.Features.Extensions;
 using ProjectMER.Features.Objects;
@@ -21,6 +23,7 @@ using UnityEngine;
 using Utf8Json;
 using CameraType = ProjectMER.Features.Enums.CameraType;
 using CapybaraToy = AdminToys.CapybaraToy;
+using ElevatorDoor = Interactables.Interobjects.ElevatorDoor;
 using LightSourceToy = AdminToys.LightSourceToy;
 using LabApiLocker = LabApi.Features.Wrappers.Locker;
 using LapApiLockerChamber = LabApi.Features.Wrappers.LockerChamber;
@@ -242,7 +245,6 @@ public class SchematicBlockData
 			BlockType.Waypoint => CreateWaypoint(),
 			BlockType.Locker => CreateLocker(),
 			BlockType.Door => CreateDoor(),
-			BlockType.TeslaGate => SerializableTeslaGate.Create(),
 			BlockType.Camera => CreateCamera(),
 			BlockType.ShootingTarget => CreateShootingTarget(),
 			BlockType.PlayerSpawnPoint => CreatePlayerSpawnPoint(schematicObject, parentTransform),
@@ -256,6 +258,9 @@ public class SchematicBlockData
 			BlockType.CullingZone => CreateCullingZone(),
 			BlockType.Generator => CreateGenerator(),
 			BlockType.CameraTransfer => CreateCameraTransfer(schematicObject),
+			BlockType.TeslaGate => CreateTesla(),
+			BlockType.Elevator => CreateElevator(),
+			BlockType.ElevatorDoor => CreateElevatorDoor(),
 			_ => CreateEmpty(fallback: true)
 		};
 		
@@ -277,7 +282,7 @@ public class SchematicBlockData
 		}
 
 		// if you don't remove the parent before NetworkServer.Spawn then there won't be a door
-		if (BlockType is BlockType.Door or BlockType.CullingParent or BlockType.MirrorPrefab)
+		if (BlockType is BlockType.Door or BlockType.CullingParent or BlockType.MirrorPrefab or BlockType.ElevatorDoor or BlockType.Elevator)
 		{
 			transform.SetParent(null);
 		}
@@ -1017,5 +1022,46 @@ public class SchematicBlockData
 		}
 
 		return camera.gameObject;
+	}
+
+	private GameObject CreateTesla()
+	{
+		var prefab = PrefabManager.TeslaGate;
+		if (prefab == null)
+			throw new InvalidOperationException("Tesla Gate Rework prefab unavailable.");
+
+		return GameObject.Instantiate(prefab);
+	}
+	
+	private GameObject CreateElevator()
+	{
+		var prefab = PrefabManager.GetElevatorPrefab(ElevatorType.ElevatorChamber).gameObject;
+		GameObject elevator = GameObject.Instantiate(prefab);
+		foreach (var componentsInChild in elevator.GetComponentsInChildren<ElevatorChamber>(true))
+		{
+			componentsInChild.enabled = false;
+		}
+		return elevator;
+	}
+
+	private GameObject CreateElevatorDoor()
+	{
+		var prefab = PrefabManager.GetElevatorDoor(ElevatorDoorType.ElevatorDoor).gameObject;
+		
+		GameObject elevatorDoor = GameObject.Instantiate(prefab);
+		ElevatorRegistry.DetachDoor(elevatorDoor.GetComponent<ElevatorDoor>());
+		foreach (ElevatorPanel panel in elevatorDoor.GetComponentsInChildren<ElevatorPanel>(true))
+		{
+			panel.enabled = false;
+		}
+		
+		foreach (ElevatorDoor componentsInChild in 
+		         elevatorDoor.GetComponentsInChildren<ElevatorDoor>(true))
+		{
+			componentsInChild.enabled = false;
+			if (Properties.TryGetValue("IsOpen", out var obj))
+				componentsInChild.NetworkTargetState = Convert.ToBoolean(obj);
+		}
+		return elevatorDoor;
 	}
 }
